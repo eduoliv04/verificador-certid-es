@@ -1,0 +1,15 @@
+# Python 3.11. Versões testadas num Mac M2 (macOS 13); só processador (CPU), sem placa gráfica.
+torch==2.8.0
+torchvision==0.23.0
+easyocr==1.7.2
+opencv-python-headless==5.0.0.93
+PyMuPDF==2.1
+numpy==2.4.6
+pillow==13.0.0
+fastapi==0.162.0
+uvicorn==0.54.0
+python-multipart==0.0.33
+# leitura de letra à mão (TrOCR)
+transformers==4.46.3
+tokenizers==0.20.3
+safetensors==0.8.0

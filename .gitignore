@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+poc_historico/
+modelos/
+# nunca guardar certidões reais nem os lotes gerados
+documents/*/dataset/
+documents/*/variantes/
+documents/*/confirmacao/
+documents/*/reais_*/

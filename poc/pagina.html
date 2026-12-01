@@ -1,0 +1,520 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verificador de Certidões</title>
+<link rel="icon" href="/logo.svg" type="image/svg+xml">
+<style>
+  :root {
+    --bg: #eef2f7; --card: #ffffff; --soft: #f6f8fb; --text: #15202b; --muted: #5b6876; --line: #dfe5ec;
+    --brand: #1d5c96; --brand-2: #0f3357; --brand-soft: #e7f0f9; --brand-grad: linear-gradient(135deg, #1e5a8f, #0f3357);
+    --ok: #157a3c; --ok-bg: #e5f5eb; --ok-line: #b9e3c8;
+    --err: #b42318; --err-bg: #fdeceb; --err-line: #f6c7c2;
+    --warn: #8a5a00; --warn-bg: #fff4d9; --warn-line: #f2dca0;
+    --shadow: 0 1px 2px rgba(16,24,40,.05), 0 6px 20px rgba(16,24,40,.07);
+    --radius: 16px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #0e131a; --card: #161d26; --soft: #1b232d; --text: #e8edf2; --muted: #9babbb; --line: #28323d;
+            --brand: #8cbcea; --brand-2: #d3e5f7; --brand-soft: #1c2b3b;
+            --ok: #63cf8c; --ok-bg: #13301f; --ok-line: #1f5233;
+            --err: #ff9389; --err-bg: #3a1b19; --err-line: #64302b;
+            --warn: #ffcb63; --warn-bg: #382c12; --warn-line: #5d4a1d;
+            --shadow: none; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+         min-height: 100vh; display: flex; flex-direction: column; }
+  button { font: inherit; }
+  [hidden] { display: none !important; }
+
+  /* topo */
+  .topbar { background: var(--card); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 5; }
+  .topbar .in { max-width: 1280px; margin: 0 auto; padding: 0 20px; display: flex; align-items: center; gap: 20px; height: 66px; }
+  .marca { display: flex; align-items: center; gap: 12px; text-decoration: none; color: inherit; }
+  .marca img { width: 40px; height: 40px; }
+  .marca b { display: block; font-size: 18px; color: var(--brand-2); letter-spacing: -.2px; }
+  .marca small { display: block; color: var(--muted); font-size: 12.5px; margin-top: -2px; }
+  nav { display: flex; gap: 4px; margin-left: auto; background: var(--soft); padding: 4px; border-radius: 12px; }
+  nav button { border: 0; background: none; color: var(--muted); padding: 7px 16px; border-radius: 9px; cursor: pointer; font-weight: 600; }
+  nav button:hover { color: var(--text); }
+  nav button[aria-selected="true"] { background: var(--card); color: var(--brand); box-shadow: 0 1px 3px rgba(16,24,40,.12); }
+  nav .contador { background: var(--line); color: var(--text); border-radius: 999px; padding: 0 7px; font-size: 12px; margin-left: 4px; }
+
+  main { flex: 1; max-width: 1280px; width: 100%; margin: 0 auto; padding: 22px 20px 10px; }
+  footer { text-align: center; color: var(--muted); font-size: 12.5px; padding: 14px 20px 22px; }
+
+  .painel { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+
+  /* aba verificar */
+  #aba-verificar { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 20px; align-items: start; }
+  .lateral { position: sticky; top: 88px; display: flex; flex-direction: column; max-height: calc(100vh - 110px); overflow: hidden; }
+  #zona { margin: 14px; border: 2px dashed var(--line); border-radius: 14px; padding: 20px 14px; text-align: center; cursor: pointer;
+          background: var(--soft); transition: border-color .15s, background .15s; }
+  #zona:hover, #zona.ativa { border-color: var(--brand); background: var(--brand-soft); }
+  #zona svg { width: 34px; height: 34px; color: var(--brand); }
+  #zona b { display: block; margin-top: 4px; }
+  #zona span { color: var(--muted); font-size: 13px; }
+  .lateral h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .6px; color: var(--muted); margin: 2px 18px 8px; }
+  #sessao { list-style: none; margin: 0; padding: 0 8px 10px; overflow-y: auto; flex: 1; }
+  #sessao li { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 10px; cursor: pointer; }
+  #sessao li:hover { background: var(--soft); }
+  #sessao li.sel { background: var(--brand-soft); }
+  .ic { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-size: 14px; font-weight: 700; flex: none; }
+  .ic.ok { background: var(--ok-bg); color: var(--ok); }
+  .ic.err { background: var(--err-bg); color: var(--err); }
+  .ic.warn { background: var(--warn-bg); color: var(--warn); }
+  .ic.wait { background: var(--soft); color: var(--muted); }
+  #sessao .txt { min-width: 0; }
+  #sessao .nm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; font-size: 13.5px; }
+  #sessao .st { color: var(--muted); font-size: 12px; }
+  .vazio-lista { color: var(--muted); font-size: 13px; padding: 0 18px 14px; margin: 0; }
+
+  .detalhe { min-height: 520px; display: flex; flex-direction: column; overflow: hidden; scroll-margin-top: 130px; }
+
+  /* boas-vindas */
+  .boas-vindas { padding: 40px 36px; text-align: center; margin: auto; max-width: 760px; }
+  .boas-vindas img { width: 64px; }
+  .boas-vindas h1 { font-size: 26px; letter-spacing: -.4px; margin: 12px 0 6px; color: var(--brand-2); }
+  .boas-vindas > p { color: var(--muted); margin: 0 auto 26px; max-width: 520px; }
+  .passos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; text-align: left; margin-bottom: 26px; }
+  .passo { background: var(--soft); border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
+  .passo .n { width: 30px; height: 30px; border-radius: 50%; background: var(--brand-grad); color: #fff; display: grid; place-items: center; font-weight: 700; }
+  .passo b { display: block; margin: 10px 0 2px; }
+  .passo span { color: var(--muted); font-size: 13.5px; }
+  .grande { display: inline-flex; align-items: center; gap: 8px; border: 0; background: var(--brand-grad); color: #fff; font-weight: 700;
+            padding: 12px 24px; border-radius: 12px; cursor: pointer; font-size: 15.5px; box-shadow: 0 4px 14px rgba(15,51,87,.25); }
+  .grande:hover { filter: brightness(1.08); }
+  .grande svg { width: 18px; height: 18px; }
+  .aceita { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 22px; }
+  .aceita span { border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; font-size: 13px; color: var(--muted); background: var(--card); }
+  .aceita span b { color: var(--text); font-weight: 600; }
+
+  /* a verificar */
+  .progresso { margin: auto; text-align: center; padding: 40px 30px; max-width: 460px; }
+  .progresso .anel { width: 54px; height: 54px; border: 4px solid var(--brand-soft); border-top-color: var(--brand); border-radius: 50%;
+                     animation: g .9s linear infinite; margin: 0 auto 18px; }
+  .progresso h3 { margin: 0 0 4px; font-size: 18px; }
+  .progresso .etapa { color: var(--brand); font-weight: 600; min-height: 1.5em; }
+  .progresso .relogio { font-variant-numeric: tabular-nums; color: var(--muted); font-size: 13px; margin-top: 2px; }
+  .progresso p { color: var(--muted); font-size: 13.5px; margin-top: 18px; }
+  .spin { display: inline-block; width: 13px; height: 13px; border: 2px solid currentColor; border-top-color: transparent; border-radius: 50%;
+          animation: g .8s linear infinite; vertical-align: -2px; }
+  @keyframes g { to { transform: rotate(360deg); } }
+
+  /* resultado */
+  .veredito { display: flex; align-items: center; gap: 16px; padding: 20px 22px; border-bottom: 1px solid var(--line); }
+  .veredito .grande-ic { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; font-size: 26px; font-weight: 800; flex: none; }
+  .veredito.ok { background: var(--ok-bg); } .veredito.ok .grande-ic { background: var(--ok); color: #fff; }
+  .veredito.err { background: var(--err-bg); } .veredito.err .grande-ic { background: var(--err); color: #fff; }
+  .veredito.warn { background: var(--warn-bg); } .veredito.warn .grande-ic { background: var(--warn); color: #fff; }
+  .veredito h2 { margin: 0; font-size: 20px; letter-spacing: -.2px; }
+  .veredito.ok h2 { color: var(--ok); } .veredito.err h2 { color: var(--err); } .veredito.warn h2 { color: var(--warn); }
+  .veredito p { margin: 2px 0 0; color: var(--text); opacity: .85; }
+  .info { display: flex; flex-wrap: wrap; gap: 6px 18px; padding: 10px 22px; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+  .info b { color: var(--text); font-weight: 600; overflow-wrap: anywhere; }
+  .conteudo { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); }
+  .col { padding: 18px 22px; min-width: 0; }
+  .col + .col { border-left: 1px solid var(--line); background: var(--soft); }
+  h3.sec { font-size: 15px; margin: 0 0 4px; }
+  .sub { color: var(--muted); font-size: 13px; margin: 0 0 10px; }
+  .problemas { list-style: none; margin: 0 0 22px; padding: 0; }
+  .problemas li { background: var(--err-bg); border: 1px solid var(--err-line); color: var(--text); border-radius: 12px; padding: 11px 14px;
+                  margin-bottom: 8px; display: flex; gap: 10px; align-items: flex-start; }
+  .problemas li .ic { width: 22px; height: 22px; font-size: 12px; margin-top: 1px; }
+  .problemas li.aviso { background: var(--warn-bg); border-color: var(--warn-line); }
+  .tudo-ok { background: var(--ok-bg); border: 1px solid var(--ok-line); border-radius: 12px; padding: 12px 14px; margin-bottom: 22px; }
+  details { border: 1px solid var(--line); border-radius: 12px; margin-bottom: 12px; background: var(--card); }
+  summary { cursor: pointer; padding: 11px 14px; font-weight: 600; list-style: none; display: flex; align-items: center; gap: 8px; }
+  summary::-webkit-details-marker { display: none; }
+  summary::before { content: "›"; display: inline-block; transition: transform .15s; color: var(--muted); font-size: 18px; line-height: 1; width: 10px; }
+  details[open] summary::before { transform: rotate(90deg); }
+  summary small { color: var(--muted); font-weight: 400; margin-left: auto; }
+  .dentro { padding: 0 14px 14px; }
+  .regras { list-style: none; margin: 0; padding: 0; columns: 2 220px; column-gap: 18px; }
+  .regras li { break-inside: avoid; padding: 3px 0 3px 22px; position: relative; font-size: 13.5px; }
+  .regras li::before { content: "✓"; position: absolute; left: 2px; color: var(--ok); font-weight: 700; }
+  .filtro-campos { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  .filtro-campos button { border: 1px solid var(--line); background: var(--card); color: var(--muted); border-radius: 999px; padding: 3px 12px; cursor: pointer; font-size: 13px; }
+  .filtro-campos button.on { border-color: var(--brand); color: var(--brand); background: var(--brand-soft); }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  td, th { padding: 7px 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+  th { color: var(--muted); font-weight: 600; font-size: 12.5px; }
+  td.i { width: 26px; text-align: center; font-weight: 700; }
+  td.i.ok { color: var(--ok); } td.i.erro { color: var(--err); } td.i.vazio { color: var(--muted); }
+  td.r { color: var(--muted); width: 42%; }
+  tr.erro td { background: var(--err-bg); }
+  td i { color: var(--muted); }
+  .doc img { width: 100%; border-radius: 10px; border: 1px solid var(--line); background: #fff; cursor: zoom-in; display: block; }
+  .legenda { display: flex; flex-wrap: wrap; gap: 14px; color: var(--muted); font-size: 12.5px; margin-top: 10px; }
+  .legenda i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin-right: 5px; }
+  .acoes { display: flex; gap: 10px; padding: 0 22px 20px; flex-wrap: wrap; }
+  .botao { border: 1px solid var(--line); background: var(--card); color: var(--text); border-radius: 10px; padding: 8px 14px; cursor: pointer; font-weight: 600; }
+  .botao:hover { border-color: var(--brand); color: var(--brand); }
+  .msg-grande { padding: 22px; }
+  .dica { background: var(--soft); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; margin-top: 4px; }
+  .dica b { display: block; margin-bottom: 4px; }
+  .dica ul { margin: 4px 0 0; padding-left: 20px; color: var(--muted); }
+
+  /* aba histórico */
+  #aba-historico { display: flex; flex-direction: column; gap: 16px; }
+  .numeros { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+  .numero { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 18px; box-shadow: var(--shadow); }
+  .numero small { color: var(--muted); display: block; }
+  .numero b { font-size: 26px; letter-spacing: -.5px; }
+  .numero.ok b { color: var(--ok); } .numero.err b { color: var(--err); }
+  .barra { display: flex; gap: 10px; align-items: center; padding: 12px 14px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  .barra input, .barra select { border: 1px solid var(--line); background: var(--soft); color: var(--text); border-radius: 10px; padding: 8px 11px; font: inherit; }
+  .barra input { flex: 1; min-width: 180px; }
+  .barra .perigo { margin-left: auto; border: 1px solid var(--line); background: none; color: var(--err); border-radius: 10px; padding: 8px 12px; cursor: pointer; }
+  .tabela-hist { overflow: hidden; }
+  .tabela-hist .rolar { overflow-x: auto; }
+  .tabela-hist tbody tr { cursor: pointer; }
+  .tabela-hist tbody tr:hover td { background: var(--soft); }
+  .tabela-hist td, .tabela-hist th { padding: 10px 14px; }
+  .pill { border-radius: 999px; padding: 3px 10px; font-size: 12.5px; font-weight: 700; white-space: nowrap; }
+  .pill.ok { background: var(--ok-bg); color: var(--ok); } .pill.err { background: var(--err-bg); color: var(--err); }
+  .pill.warn { background: var(--warn-bg); color: var(--warn); }
+  .msg { padding: 22px; color: var(--muted); text-align: center; }
+
+  dialog { border: 0; padding: 0; border-radius: 12px; max-width: 95vw; max-height: 95vh; background: var(--card); }
+  dialog img { display: block; max-width: 95vw; max-height: 92vh; }
+  dialog::backdrop { background: rgba(0,0,0,.65); }
+
+  @media (max-width: 960px) {
+    #aba-verificar { grid-template-columns: 1fr; }
+    .lateral { position: static; max-height: none; }
+    #sessao { max-height: 240px; }
+    .conteudo { grid-template-columns: 1fr; }
+    .col + .col { border-left: 0; border-top: 1px solid var(--line); }
+    .numeros { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .passos { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 600px) {
+    .topbar .in { height: auto; padding: 10px 16px; flex-wrap: wrap; gap: 10px; }
+    .marca small { display: none; }
+    nav { margin-left: auto; }
+    main { padding: 14px 16px 6px; }
+    .boas-vindas { padding: 28px 18px; }
+    .boas-vindas h1 { font-size: 22px; }
+    .veredito { padding: 16px; } .info, .col { padding-left: 16px; padding-right: 16px; } .acoes { padding: 0 16px 16px; }
+    .tabela-hist .col-erro { display: none; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="in">
+  <a class="marca" href="/"><img src="/logo.svg" alt=""><span><b>Verificador de Certidões</b><small>Óbito · Nascimento · Casamento</small></span></a>
+  <nav role="tablist">
+    <button role="tab" id="tab-verificar" aria-selected="true" data-aba="verificar">Verificar</button>
+    <button role="tab" id="tab-historico" aria-selected="false" data-aba="historico">Histórico <span class="contador" id="cont-hist">0</span></button>
+  </nav>
+</div></header>
+
+<main>
+  <section id="aba-verificar" role="tabpanel">
+    <aside class="painel lateral">
+      <div id="zona" tabindex="0" role="button" aria-label="Enviar certidões em PDF ou foto">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+        <b>Enviar certidões</b>
+        <span>Arraste até aqui ou clique para escolher</span>
+        <input id="arquivos" type="file" accept="application/pdf,.pdf,image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" multiple hidden>
+      </div>
+      <h2>Enviadas agora</h2>
+      <p class="vazio-lista" id="sessao-vazia">Nenhuma certidão enviada ainda.</p>
+      <ul id="sessao"></ul>
+    </aside>
+    <section class="painel detalhe" id="detalhe"></section>
+  </section>
+
+  <section id="aba-historico" role="tabpanel" hidden>
+    <div class="numeros">
+      <div class="numero"><small>Certidões verificadas</small><b id="n-total">0</b></div>
+      <div class="numero ok"><small>Válidas</small><b id="n-ok">0</b></div>
+      <div class="numero err"><small>Com problemas</small><b id="n-err">0</b></div>
+      <div class="numero"><small>Tempo médio</small><b id="n-tempo">–</b></div>
+    </div>
+    <div class="painel tabela-hist">
+      <div class="barra">
+        <input id="busca" type="search" placeholder="Procurar pelo nome do arquivo ou pelo problema…" aria-label="Procurar">
+        <select id="filtro" aria-label="Filtrar por resultado">
+          <option value="">Todos os resultados</option><option value="ok">Só válidas</option>
+          <option value="err">Só com problemas</option><option value="warn">Não foi possível verificar</option>
+        </select>
+        <button class="perigo" id="limpar" type="button">Apagar histórico</button>
+      </div>
+      <div class="rolar"><table>
+        <thead><tr><th>Quando</th><th>Arquivo</th><th>Resultado</th><th class="col-erro">Problema principal</th></tr></thead>
+        <tbody id="hist-linhas"></tbody>
+      </table><p class="msg" id="hist-vazio" hidden>Nenhuma verificação encontrada.</p></div>
+    </div>
+  </section>
+</main>
+<footer>Prova de conceito · UFSC · Confere as regras de preenchimento dos modelos oficiais de certidão</footer>
+<dialog id="zoom"><img alt="Certidão ampliada"></dialog>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+const fmtData = iso => iso ? new Date(iso).toLocaleString("pt-BR", {dateStyle: "short", timeStyle: "short"}) : "";
+const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
+// identificador aleatório deste navegador: quem usa o site pela internet só vê as próprias verificações
+const VISITANTE = (() => { try { let v = localStorage.getItem("visitante"); if (!v) { v = crypto.randomUUID(); localStorage.setItem("visitante", v); } return v; } catch { return crypto.randomUUID(); } })();
+const api = (url, opcoes = {}) => fetch(url, {...opcoes, headers: {...(opcoes.headers || {}), "X-Visitante": VISITANTE}});
+const sessao = [];          // {id local, nome, estado, resultado, inicio}
+let selecionado = null, ocupado = false, historico = [], relogio = null;
+
+const ICONE_ENVIAR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>';
+
+function boasVindas() {
+  $("#detalhe").innerHTML = `<div class="boas-vindas">
+    <img src="/logo.svg" alt="">
+    <h1>Confira uma certidão em poucos passos</h1>
+    <p>Envie a certidão e o sistema diz se ela está preenchida corretamente — e, se não estiver, mostra exatamente onde está o problema.</p>
+    <div class="passos">
+      <div class="passo"><div class="n">1</div><b>Envie a certidão</b><span>PDF do cartório, documento digitalizado ou uma foto tirada com o celular.</span></div>
+      <div class="passo"><div class="n">2</div><b>O sistema lê os dados</b><span>Descobre o tipo de certidão e lê nomes, datas, CPF e os demais campos.</span></div>
+      <div class="passo"><div class="n">3</div><b>Veja o resultado</b><span>Válida ou com problemas, com os campos errados marcados em vermelho na imagem.</span></div>
+    </div>
+    <button class="grande" type="button" id="escolher">${ICONE_ENVIAR} Escolher certidão</button>
+    <div class="aceita">
+      <span><b>Óbito</b></span><span><b>Nascimento</b></span><span><b>Casamento</b></span>
+      <span>PDF eletrônico · instantâneo</span><span>Digitalizada ou foto · ~30 s</span><span>Escrita à mão · ~1 min</span>
+    </div>
+  </div>`;
+  $("#escolher").addEventListener("click", () => input.click());
+}
+
+/* abas */
+document.querySelectorAll("nav button").forEach(b => b.addEventListener("click", () => abrirAba(b.dataset.aba)));
+function abrirAba(nome) {
+  document.querySelectorAll("nav button").forEach(b => b.setAttribute("aria-selected", b.dataset.aba === nome));
+  $("#aba-verificar").hidden = nome !== "verificar";
+  $("#aba-historico").hidden = nome !== "historico";
+  if (nome === "historico") carregarHistorico();
+}
+
+/* envio */
+const zona = $("#zona"), input = $("#arquivos");
+zona.addEventListener("click", () => input.click());
+zona.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); input.click(); } });
+input.addEventListener("change", () => { adicionar(input.files); input.value = ""; });
+// aceita arrastar para a zona ou para qualquer parte da página
+["dragenter", "dragover"].forEach(t => document.addEventListener(t, e => { e.preventDefault(); zona.classList.add("ativa"); }));
+["dragleave", "drop"].forEach(t => document.addEventListener(t, e => { e.preventDefault(); if (t === "drop" || !e.relatedTarget) zona.classList.remove("ativa"); }));
+document.addEventListener("drop", e => { if (e.dataTransfer?.files?.length) { abrirAba("verificar"); adicionar(e.dataTransfer.files); } });
+
+function adicionar(arquivos) {
+  for (const arq of arquivos) {
+    const item = {id: crypto.randomUUID(), nome: arq.name, arq, estado: "fila", resultado: null};
+    sessao.unshift(item);
+    if (!selecionado || !ocupado) selecionado = item.id;
+  }
+  desenharSessao(); desenharDetalhe(); mostrarNoCelular(); processar();
+}
+
+async function processar() {
+  if (ocupado) return;
+  const item = [...sessao].reverse().find(i => i.estado === "fila");
+  if (!item) return;
+  ocupado = true; item.estado = "lendo"; item.inicio = Date.now();
+  desenharSessao(); if (selecionado === item.id) desenharDetalhe();
+  try {
+    const dados = new FormData(); dados.append("arquivo", item.arq);
+    item.pedido = crypto.randomUUID();
+    const resp = await api("/api/verificar", {method: "POST", body: dados, headers: {"X-Pedido": item.pedido}});
+    const r = await resp.json();
+    if (!resp.ok) throw new Error(r.detail || "Falha na verificação");
+    item.resultado = r; item.estado = "feito";
+  } catch (e) {
+    item.resultado = {arquivo: item.nome, falha: e.message}; item.estado = "feito";
+  }
+  item.arq = null; ocupado = false;
+  desenharSessao(); if (selecionado === item.id) desenharDetalhe();
+  atualizarContador();
+  processar();
+}
+
+function estadoVisual(item) {
+  if (item.estado === "fila") return ["wait", "…", "Na fila"];
+  if (item.estado === "lendo") return ["wait", '<span class="spin"></span>', "Verificando…"];
+  const r = item.resultado;
+  if (r.falha || !r.suportado) return ["warn", "!", "Não foi possível verificar"];
+  return r.valido ? ["ok", "✓", "Válida"] : ["err", "✗", plural(r.erros.length, "problema", "problemas")];
+}
+
+function desenharSessao() {
+  $("#sessao-vazia").hidden = sessao.length > 0;
+  $("#sessao").innerHTML = sessao.map(item => {
+    const [cls, ic, st] = estadoVisual(item);
+    return `<li data-id="${item.id}" class="${item.id === selecionado ? "sel" : ""}" tabindex="0">
+      <span class="ic ${cls}">${ic}</span><span class="txt"><div class="nm">${esc(item.nome)}</div><div class="st">${esc(st)}</div></span></li>`;
+  }).join("");
+  document.querySelectorAll("#sessao li").forEach(li => {
+    const abrir = () => { selecionado = li.dataset.id; desenharSessao(); desenharDetalhe(); mostrarNoCelular(); };
+    li.addEventListener("click", abrir);
+    li.addEventListener("keydown", e => { if (e.key === "Enter") abrir(); });
+  });
+}
+
+// no celular o resultado fica abaixo da lista: rolar até ele
+const mostrarNoCelular = () => { if (innerWidth < 960) $("#detalhe").scrollIntoView({behavior: "smooth", block: "start"}); };
+const ETAPAS = [[0, "Identificando o tipo de certidão…"], [4, "Lendo os campos do documento…"], [25, "Lendo com mais atenção (letra difícil ou imagem fraca)…"], [55, "Quase pronto — conferindo as regras…"]];
+function desenharDetalhe() {
+  clearInterval(relogio);
+  const item = sessao.find(i => i.id === selecionado);
+  if (!item) return boasVindas();
+  if (item.estado !== "feito") {
+    const naFila = item.estado === "fila";
+    $("#detalhe").innerHTML = `<div class="progresso">
+      <div class="anel"></div>
+      <h3>${naFila ? "Na fila" : "Verificando a certidão"}</h3>
+      <div class="etapa" id="etapa">${naFila ? "Será verificada logo após a anterior." : ETAPAS[0][1]}</div>
+      <div class="relogio" id="relogio"></div>
+      <p>${esc(item.nome)}<br>PDFs do cartório ficam prontos na hora. Digitalizações e fotos levam cerca de 30 segundos; certidões escritas à mão, cerca de 1 minuto.</p>
+    </div>`;
+    if (!naFila) {
+      const tic = () => {
+        const s = Math.floor((Date.now() - item.inicio) / 1000);
+        $("#relogio").textContent = `${s} s`;
+        $("#etapa").textContent = item.aFrente ? `Na fila: ${plural(item.aFrente, "verificação", "verificações")} de outras pessoas antes da sua…`
+                                               : ETAPAS.filter(([t]) => s - (item.inicioLeitura || 0) >= t).pop()[1];
+        if (s % 3 === 0 && item.pedido) api(`/api/fila?pedido=${item.pedido}`).then(r => r.json()).then(f => {
+          if (item.aFrente && !f.a_frente) item.inicioLeitura = Math.floor((Date.now() - item.inicio) / 1000);
+          item.aFrente = f.a_frente;
+        }).catch(() => {});
+      };
+      tic(); relogio = setInterval(tic, 1000);
+    }
+    return;
+  }
+  mostrarResultado(item.resultado);
+}
+
+function infoLinha(r) {
+  const partes = [["Arquivo", r.arquivo], ["Documento", r.tipo_nome], ["Tempo", r.segundos != null ? `${r.segundos} s` : ""], ["Verificado em", fmtData(r.data_hora)]];
+  return `<div class="info">${partes.filter(p => p[1]).map(([k, v]) => `<span>${k}: <b>${esc(v)}</b></span>`).join("")}</div>`;
+}
+const ACOES = `<div class="acoes"><button class="botao" type="button" data-acao="outra">Verificar outra certidão</button></div>`;
+function ligarAcoes() { document.querySelectorAll('[data-acao="outra"]').forEach(b => b.addEventListener("click", () => input.click())); }
+
+// tira a parte técnica ("leitura incerta de conjuge1_uf; conferir manualmente") — a secção já explica isso
+const limparAviso = m => String(m).replace(/^Possível erro \(leitura incerta de [^)]*\):\s*/, "");
+let filtroCampos = "todos";
+function mostrarResultado(r) {
+  if (r.falha || !r.suportado) {
+    $("#detalhe").innerHTML = `
+      <div class="veredito warn"><div class="grande-ic">!</div><div><h2>Não foi possível verificar</h2><p>${esc(r.falha || r.mensagem)}</p></div></div>
+      ${infoLinha(r)}
+      ${/foto|ler|identificar|digitaliza/i.test(r.falha || r.mensagem || "") ? `<div class="msg-grande"><div class="dica"><b>Dicas para uma nova tentativa</b><ul>
+        <li>Fotografe a folha inteira, de frente, com boa luz e sem sombras.</li>
+        <li>Segure o celular firme para a foto não ficar tremida.</li>
+        <li>Se tiver o PDF enviado pelo cartório, prefira-o: é lido na hora e sem erros de leitura.</li>
+        <li>São aceitas certidões de óbito, nascimento e casamento.</li></ul></div></div>` : ""}
+      ${ACOES}`;
+    ligarAcoes(); return;
+  }
+  const nE = r.erros.length, nA = r.avisos.length;
+  const cls = r.valido ? "ok" : "err";
+  const titulo = r.valido ? "Certidão válida" : `Encontramos ${plural(nE, "problema", "problemas")}`;
+  const frase = r.valido
+    ? (nA ? `Todas as regras foram cumpridas. Há ${plural(nA, "ponto", "pontos")} que vale a pena confirmar na imagem.` : "Todas as regras de preenchimento foram cumpridas.")
+    : "Esta certidão tem dados que não respeitam as regras de preenchimento. Veja abaixo o que está errado.";
+  const erros = r.erros.map(e => `<li><span class="ic err">✗</span><span>${esc(e.mensagem)}</span></li>`).join("");
+  const avisos = r.avisos.map(a => `<li class="aviso"><span class="ic warn">!</span><span>${esc(limparAviso(a.mensagem))}</span></li>`).join("");
+  $("#detalhe").innerHTML = `
+    <div class="veredito ${cls}"><div class="grande-ic">${r.valido ? "✓" : "✗"}</div><div><h2>${titulo}</h2><p>${frase}</p></div></div>
+    ${infoLinha(r)}
+    <div class="conteudo">
+      <div class="col">
+        ${erros ? `<h3 class="sec">O que está errado</h3><p class="sub">Os campos com problema estão marcados em vermelho na imagem.</p><ul class="problemas">${erros}</ul>` : ""}
+        ${avisos ? `<h3 class="sec">Pontos para confirmar</h3><p class="sub">Não são erros: o sistema não conseguiu ler estes dados com total certeza. Confira-os na imagem.</p><ul class="problemas">${avisos}</ul>` : ""}
+        ${!erros && !avisos ? `<div class="tudo-ok"><b>Nenhum problema encontrado.</b><br>Os dados lidos estão completos e coerentes entre si.</div>` : ""}
+        <details><summary>Regras conferidas <small>${r.verificacoes.length} cumpridas</small></summary>
+          <div class="dentro"><ul class="regras">${r.verificacoes.map(v => `<li>${esc(v.mensagem)}</li>`).join("")}</ul></div></details>
+        <details ${r.valido ? "" : "open"}><summary>Dados lidos da certidão <small>${r.campos.filter(c => c.status !== "vazio").length} campos</small></summary>
+          <div class="dentro">
+            <div class="filtro-campos">
+              <button data-f="todos">Todos (${r.campos.length})</button>
+              <button data-f="erro">Com problema (${r.campos.filter(c => c.status === "erro").length})</button>
+              <button data-f="preenchidos">Preenchidos (${r.campos.filter(c => c.status !== "vazio").length})</button>
+            </div>
+            <table><tbody id="campos"></tbody></table>
+          </div></details>
+      </div>
+      <div class="col doc">
+        <h3 class="sec">A certidão enviada</h3><p class="sub">Clique na imagem para ampliar.</p>
+        <img src="${r.imagem}" alt="Certidão com os campos marcados">
+        <div class="legenda"><span><i style="background:#dc2828"></i>Campo com problema</span><span><i style="background:#3caa5a"></i>Campo conferido</span></div>
+      </div>
+    </div>
+    ${ACOES}`;
+  const desenharCampos = () => {
+    const icone = {ok: "✓", erro: "✗", vazio: "–"};
+    const lista = r.campos.filter(c => filtroCampos === "todos" || (filtroCampos === "erro" ? c.status === "erro" : c.status !== "vazio"));
+    $("#campos").innerHTML = lista.map(c => `<tr class="${c.status === "erro" ? "erro" : ""}"><td class="i ${c.status}">${icone[c.status]}</td>
+      <td class="r">${esc(c.rotulo)}</td><td>${c.valor ? esc(c.valor) : "<i>em branco</i>"}</td></tr>`).join("")
+      || `<tr><td colspan="3" class="r">Nenhum campo neste filtro.</td></tr>`;
+    document.querySelectorAll(".filtro-campos button").forEach(b => b.classList.toggle("on", b.dataset.f === filtroCampos));
+  };
+  document.querySelectorAll(".filtro-campos button").forEach(b => b.addEventListener("click", () => { filtroCampos = b.dataset.f; desenharCampos(); }));
+  filtroCampos = r.valido ? "preenchidos" : "erro";
+  if (!r.campos.some(c => c.status === "erro")) filtroCampos = "preenchidos";
+  desenharCampos();
+  $(".doc img").addEventListener("click", () => { $("#zoom img").src = r.imagem; $("#zoom").showModal(); });
+  ligarAcoes();
+}
+$("#zoom").addEventListener("click", () => $("#zoom").close());
+
+/* histórico */
+async function carregarHistorico() {
+  try { historico = await (await api("/api/historico")).json(); } catch { historico = []; }
+  desenharHistorico(); atualizarContador(false);
+}
+function classeHist(h) { return !h.suportado ? "warn" : h.valido ? "ok" : "err"; }
+function desenharHistorico() {
+  const busca = $("#busca").value.trim().toLowerCase(), filtro = $("#filtro").value;
+  const lista = historico.filter(h => (!filtro || classeHist(h) === filtro) &&
+    (!busca || `${h.arquivo} ${h.primeiro_erro}`.toLowerCase().includes(busca)));
+  $("#hist-linhas").innerHTML = lista.map(h => {
+    const cls = classeHist(h);
+    const rotulo = cls === "ok" ? "Válida" : cls === "err" ? plural(h.n_erros, "problema", "problemas") : "Não verificada";
+    return `<tr data-id="${h.id}" tabindex="0"><td>${fmtData(h.data_hora)}</td><td>${esc(h.arquivo)}</td>
+      <td><span class="pill ${cls}">${rotulo}</span></td><td class="col-erro">${esc(h.primeiro_erro || (cls === "ok" ? "—" : h.tipo_nome))}</td></tr>`;
+  }).join("");
+  $("#hist-vazio").hidden = lista.length > 0;
+  $("#hist-vazio").textContent = historico.length ? "Nenhuma verificação corresponde à procura." : "Ainda não há verificações. Envie uma certidão na aba Verificar.";
+  document.querySelectorAll("#hist-linhas tr").forEach(tr => {
+    const abrir = () => abrirDoHistorico(tr.dataset.id);
+    tr.addEventListener("click", abrir);
+    tr.addEventListener("keydown", e => { if (e.key === "Enter") abrir(); });
+  });
+  const validos = historico.filter(h => classeHist(h) === "ok").length, erros = historico.filter(h => classeHist(h) === "err").length;
+  const tempos = historico.filter(h => h.segundos).map(h => h.segundos);
+  $("#n-total").textContent = historico.length; $("#n-ok").textContent = validos; $("#n-err").textContent = erros;
+  $("#n-tempo").textContent = tempos.length ? `${(tempos.reduce((a, b) => a + b, 0) / tempos.length).toFixed(0)} s` : "–";
+}
+async function abrirDoHistorico(id) {
+  let item = sessao.find(i => i.resultado && i.resultado.id === id);
+  if (!item) {
+    const r = await (await api(`/api/historico/${id}`)).json();
+    item = {id: crypto.randomUUID(), nome: r.arquivo, estado: "feito", resultado: r};
+    sessao.unshift(item);
+  }
+  selecionado = item.id; abrirAba("verificar"); desenharSessao(); desenharDetalhe(); mostrarNoCelular();
+}
+$("#busca").addEventListener("input", desenharHistorico);
+$("#filtro").addEventListener("change", desenharHistorico);
+$("#limpar").addEventListener("click", async () => {
+  if (!confirm("Apagar o histórico de verificações? Esta ação não pode ser desfeita.")) return;
+  await api("/api/historico", {method: "DELETE"}); carregarHistorico();
+});
+async function atualizarContador(buscar = true) {
+  if (buscar) { try { historico = await (await api("/api/historico")).json(); } catch {} }
+  $("#cont-hist").textContent = historico.length;
+}
+desenharSessao(); boasVindas(); atualizarContador();
+</script>
+</body>
+</html>

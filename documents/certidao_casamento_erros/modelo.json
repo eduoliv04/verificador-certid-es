@@ -1,0 +1,6 @@
+{
+  "active_mapping": "certidao_casamento_erros_v1",
+  "label": "Certidão de Casamento (com erros)",
+  "description": "Cópia da Certidão de Casamento (CNJ 2024); 20% dos documentos gerados recebem um erro proposital, registrado no gabarito.",
+  "source": "copiado de certidao_casamento_cnj (mapeamento v1) para a POC de validação; ids dos campos iguais aos do leitor das certidões eletrônicas"
+}

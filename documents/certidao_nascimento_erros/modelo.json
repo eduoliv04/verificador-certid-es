@@ -1,0 +1,6 @@
+{
+  "active_mapping": "certidao_nascimento_erros_v1",
+  "label": "Certidão de Nascimento (com erros)",
+  "description": "Cópia da Certidão de Nascimento (CNJ 2024); 20% dos documentos gerados recebem um erro proposital, registrado no gabarito.",
+  "source": "copiado de certidao_nascimento_cnj (mapeamento v2) para a POC de validação"
+}

@@ -1,0 +1,126 @@
+--- a/Makefile	2026-11-03 13:43:25
++++ b/Makefile	2026-11-14 15:01:44
+@@ -32,7 +32,7 @@
+ 
+ .PHONY: help dataset dataset-font dataset-sjvasquez dataset-aaron1259 dataset-wpvnteam
+ .PHONY: download-sjvasquez download-aaron1259 download-wpvnteam
+-.PHONY: test smoke check gui web web-clean quality quality-update
++.PHONY: test smoke check gui web web-clean quality quality-update dataset-obito-erros poc-ler poc-verificar verificador poc-variantes poc-testar-variantes dataset-nascimento-erros poc-testar-reais
+ 
+ WEB_PY_STAMP := .venv/.ocrsd-web-dependencies
+ 
+@@ -58,10 +58,114 @@
+ 	  'make web AI=ssh2              Usa a IA (Ollama) do servidor 2 por um tunel SSH.' \
+ 	  'make web-clean                Inicia web com armazenamento vazio; mantém modelos padrão do catálogo.' \
+ 	  'make gui                      Abre a interface desktop.' \
++	  'make dataset-obito-erros      POC: 100 certidões de óbito, 20% com erro proposital (gabarito no dataset.json).' \
++	  'make dataset-nascimento-erros POC: 100 certidões de nascimento, 20% com erro proposital.' \
++	  'make poc-ler                  POC: lê (OCR) o último lote e mede o acerto por campo.' \
++	  'make verificador             POC: tela para enviar certidões e ver o resultado em http://127.0.0.1:8010' \
++	  'make poc-verificar            POC: lê + confere as regras no último lote e compara com o gabarito.' \
++	  'make poc-variantes            POC: gera 10 certidões em cada aparência (fontes, tons de escaneado).' \
++	  'make poc-testar-variantes     POC: testa leitura + regras em cada aparência e mostra o resultado.' \
++	  'make poc-testar-reais         POC: testa as certidões eletrônicas reais (nascimento e óbito) + cópias com erro.' \
+ 	  '' \
+ 	  'Cada execucao cria documents/<tipo>/dataset/yyyymmdd_hhmm-<tipo>-<total>.' \
+ 	  'WRITER vazio sorteia por documento.' \
+ 	  'Requer ambiente uv preparado e pesos locais para os modelos neurais.'
++
++OBITO_COUNT ?= 100
++VARIANTES_COUNT ?= 10
++NASCIMENTO_COUNT ?= 100
++NASCIMENTO_SEED ?= 2027
++OBITO_SEED ?= 2026
++dataset-obito-erros:
++	$(RUN) generate --printed \
++	  --template documents/certidao_obito_erros/template.pdf \
++	  --field-map documents/certidao_obito_erros/mappings/certidao_obito_erros_v1.json \
++	  --count '$(OBITO_COUNT)' --seed '$(OBITO_SEED)'
++	$(UV) run --offline --no-sync python scripts/poc_gabarito.py
++
++dataset-nascimento-erros:
++	$(RUN) generate --printed \
++	  --template documents/certidao_nascimento_erros/template.pdf \
++	  --field-map documents/certidao_nascimento_erros/mappings/certidao_nascimento_erros_v1.json \
++	  --count '$(NASCIMENTO_COUNT)' --seed '$(NASCIMENTO_SEED)'
++	$(UV) run --offline --no-sync python scripts/poc_gabarito.py "$$(ls -d documents/certidao_nascimento_erros/dataset/*/ | sort | tail -1)"
++
++CASAMENTO_COUNT ?= 100
++CASAMENTO_SEED ?= 2028
++dataset-casamento-erros:
++	$(RUN) generate --printed \
++	  --template documents/certidao_casamento_erros/template.pdf \
++	  --field-map documents/certidao_casamento_erros/mappings/certidao_casamento_erros_v1.json \
++	  --count '$(CASAMENTO_COUNT)' --seed '$(CASAMENTO_SEED)'
++	$(UV) run --offline --no-sync python scripts/poc_gabarito.py "$$(ls -d documents/certidao_casamento_erros/dataset/*/ | sort | tail -1)"
++
++dataset-casamento-manuscrito:
++	$(RUN) generate --handwriting-model font \
++	  --template documents/certidao_casamento_erros/template.pdf \
++	  --field-map documents/certidao_casamento_erros/mappings/certidao_casamento_erros_v1.json \
++	  --count '$(MANUSCRITO_COUNT)' --seed '$(MANUSCRITO_SEED)'
++
++poc-variantes:
++	$(UV) run --offline --no-sync python -W ignore -m poc.gerar_variantes --quantidade '$(VARIANTES_COUNT)'
++
++poc-testar-variantes:
++	PYTHONUNBUFFERED=1 $(UV) run --offline --no-sync python -W ignore -m poc.avaliar_variantes
++
++MANUSCRITO_COUNT ?= 30
++MANUSCRITO_SEED ?= 3030
++dataset-manuscrito:
++	$(RUN) generate --handwriting-model font \
++	  --template documents/certidao_obito_erros/template.pdf \
++	  --field-map documents/certidao_obito_erros/mappings/certidao_obito_erros_v1.json \
++	  --count '$(MANUSCRITO_COUNT)' --seed '$(MANUSCRITO_SEED)'
++	$(RUN) generate --handwriting-model font \
++	  --template documents/certidao_nascimento_erros/template.pdf \
++	  --field-map documents/certidao_nascimento_erros/mappings/certidao_nascimento_erros_v1.json \
++	  --count '$(MANUSCRITO_COUNT)' --seed '$(MANUSCRITO_SEED)'
++
++poc-ler:
++	$(UV) run --offline --no-sync python -W ignore -m poc.avaliar_leitura
++
++REAIS_NASCIMENTO ?= ../certidoes (1) (1)
++REAIS_OBITO ?= ../Certidoes de obito
++REAIS_CASAMENTO ?= ../Certidoes de casamento
++poc-testar-reais:
++	@echo "== Nascimento ($(REAIS_NASCIMENTO))"
++	$(UV) run --offline --no-sync python -W ignore -m poc.testar_reais "$(REAIS_NASCIMENTO)" --tipo certidao_nascimento
++	@echo "== Óbito ($(REAIS_OBITO))"
++	$(UV) run --offline --no-sync python -W ignore -m poc.testar_reais "$(REAIS_OBITO)" --tipo certidao_obito
++	@echo "== Casamento ($(REAIS_CASAMENTO))"
++	$(UV) run --offline --no-sync python -W ignore -m poc.testar_reais "$(REAIS_CASAMENTO)" --tipo certidao_casamento
++
++DIGITALIZAR_QTD ?= 30
++poc-digitalizar:
++	$(UV) run --offline --no-sync python -W ignore -m poc.digitalizar --tipo certidao_obito --pasta "$(REAIS_OBITO)" --quantidade '$(DIGITALIZAR_QTD)'
++	$(UV) run --offline --no-sync python -W ignore -m poc.digitalizar --tipo certidao_nascimento --pasta "$(REAIS_NASCIMENTO)" --quantidade '$(DIGITALIZAR_QTD)'
++	$(UV) run --offline --no-sync python -W ignore -m poc.digitalizar --tipo certidao_casamento --pasta "$(REAIS_CASAMENTO)" --quantidade '$(DIGITALIZAR_QTD)'
++
++poc-testar-digitalizadas:
++	PYTHONUNBUFFERED=1 $(UV) run --offline --no-sync python -W ignore -m poc.avaliar_digitalizadas --tipo certidao_obito $(if $(LIMITE),--limite $(LIMITE))
++	PYTHONUNBUFFERED=1 $(UV) run --offline --no-sync python -W ignore -m poc.avaliar_digitalizadas --tipo certidao_nascimento $(if $(LIMITE),--limite $(LIMITE))
++	PYTHONUNBUFFERED=1 $(UV) run --offline --no-sync python -W ignore -m poc.avaliar_digitalizadas --tipo certidao_casamento $(if $(LIMITE),--limite $(LIMITE))
++
++poc-fotografar:
++	$(UV) run --offline --no-sync python -W ignore -m poc.fotografar --tipo certidao_obito --pasta "$(REAIS_OBITO)" --quantidade '$(DIGITALIZAR_QTD)'
++	$(UV) run --offline --no-sync python -W ignore -m poc.fotografar --tipo certidao_nascimento --pasta "$(REAIS_NASCIMENTO)" --quantidade '$(DIGITALIZAR_QTD)'
++	$(UV) run --offline --no-sync python -W ignore -m poc.fotografar --tipo certidao_casamento --pasta "$(REAIS_CASAMENTO)" --quantidade '$(DIGITALIZAR_QTD)'
++
++poc-testar-fotografadas:
++	PYTHONUNBUFFERED=1 $(UV) run --offline --no-sync python -W ignore -m poc.avaliar_digitalizadas --origem fotografadas --tipo certidao_obito $(if $(LIMITE),--limite $(LIMITE))
++	PYTHONUNBUFFERED=1 $(UV) run --offline --no-sync python -W ignore -m poc.avaliar_digitalizadas --origem fotografadas --tipo certidao_nascimento $(if $(LIMITE),--limite $(LIMITE))
++	PYTHONUNBUFFERED=1 $(UV) run --offline --no-sync python -W ignore -m poc.avaliar_digitalizadas --origem fotografadas --tipo certidao_casamento $(if $(LIMITE),--limite $(LIMITE))
++
++
++poc-verificar:
++	$(UV) run --offline --no-sync python -W ignore -m poc.avaliar_regras --fonte ocr
++
++VERIFICADOR_PORT ?= 8010
++verificador:
++	@echo 'Verificador em http://127.0.0.1:$(VERIFICADOR_PORT)  (Ctrl+C para encerrar)'
++	$(UV) run --offline --no-sync python -W ignore -m uvicorn poc.web:app --host 127.0.0.1 --port $(VERIFICADOR_PORT)
+ 
+ dataset:
+ 	env OMP_NUM_THREADS='$(THREADS)' MKL_NUM_THREADS='$(THREADS)' $(RUN) generate \

@@ -1,0 +1,42 @@
+--- a/documents/catalogo.json	2026-11-03 13:43:25
++++ b/documents/catalogo.json	2026-11-14 15:00:28
+@@ -494,6 +494,39 @@
+       "prioridade": "alta",
+       "status": "disponivel",
+       "escrita_recomendada": "padrao_digitada_arimo"
++    },
++    "certidao_obito_erros": {
++      "orgao": "cnj",
++      "label": "Certidão de Óbito (com erros)",
++      "description": "Cópia da Certidão de Óbito com 20% dos documentos contendo um erro proposital (CPF, datas, nome, UF × município, idade, matrícula), registrado no gabarito.",
++      "documentacao": "https://www.stj.jus.br/internet_docs/biblioteca/clippinglegislacao/Provimento_182_2024_CNJ.pdf",
++      "referencia": "Provimento nº 182/2024, Anexo VI",
++      "categoria": "Registro civil",
++      "prioridade": "alta",
++      "status": "disponivel",
++      "escrita_recomendada": "padrao_digitada_arimo"
++    },
++    "certidao_nascimento_erros": {
++      "orgao": "cnj",
++      "label": "Certidão de Nascimento (com erros)",
++      "description": "Cópia da Certidão de Nascimento (CNJ 2024) com 20% dos documentos contendo um erro proposital (CPF, datas, nome, filiação, UF × município, horário, DNV, matrícula), registrado no gabarito.",
++      "documentacao": "https://www.stj.jus.br/internet_docs/biblioteca/clippinglegislacao/Provimento_182_2024_CNJ.pdf",
++      "referencia": "Provimento nº 182/2024, Anexo IV",
++      "categoria": "Registro civil",
++      "prioridade": "alta",
++      "status": "disponivel",
++      "escrita_recomendada": "padrao_digitada_arimo"
++    },
++    "certidao_casamento_erros": {
++      "orgao": "cnj",
++      "label": "Certidão de Casamento (com erros)",
++      "description": "Cópia da Certidão de Casamento (CNJ 2024) com 20% dos documentos contendo um erro proposital (CPF, nome, matrícula, datas, nascimento × celebração, UF × município, estado civil impedido), registrado no gabarito.",
++      "documentacao": "https://www.stj.jus.br/internet_docs/biblioteca/clippinglegislacao/Provimento_182_2024_CNJ.pdf",
++      "referencia": "Provimento nº 182/2024, Anexo V",
++      "categoria": "Registro civil",
++      "prioridade": "alta",
++      "status": "disponivel",
++      "escrita_recomendada": "padrao_digitada_arimo"
+     }
+   }
+ }

@@ -1,0 +1,56 @@
+--- a/src/web/worker.py	2026-11-03 13:43:25
++++ b/src/web/worker.py	2026-11-03 15:48:26
+@@ -2,6 +2,7 @@
+ 
+ import argparse
+ import ctypes
++import sys
+ import fcntl
+ import json
+ import logging
+@@ -70,13 +71,28 @@
+     store.finish_analysis(identifier, proposal=proposal, provenance=summary_of(proposal["provenance"]))
+ 
+ 
++def _limit_memory(memory_mb: int) -> None:
++    # O macOS não aceita RLIMIT_AS; lá o limite de memória fica sem efeito.
++    try:
++        resource.setrlimit(resource.RLIMIT_AS, (memory_mb * 1024**2,) * 2)
++    except (ValueError, OSError):
++        if sys.platform.startswith("linux"):
++            raise
++
++
++def _die_with_parent() -> None:
++    # PR_SET_PDEATHSIG existe só no Linux; no macOS a checagem de getppid abaixo basta.
++    if sys.platform.startswith("linux"):
++        ctypes.CDLL(None).prctl(1, signal.SIGKILL)
++
++
+ def execute_analysis(settings_data: dict, identifier: str, parent_pid: int) -> None:
+-    ctypes.CDLL(None).prctl(1, signal.SIGKILL)
++    _die_with_parent()
+     if os.getppid() != parent_pid:
+         raise SystemExit(1)
+     os.umask(0o077)
+     settings = Settings(**settings_data)
+-    resource.setrlimit(resource.RLIMIT_AS, (settings.memory_mb * 1024**2,) * 2)
++    _limit_memory(settings.memory_mb)
+     resource.setrlimit(resource.RLIMIT_CPU, (settings.analysis_timeout, settings.analysis_timeout + 1))
+     resource.setrlimit(resource.RLIMIT_FSIZE, (settings.max_job_bytes,) * 2)
+     store = JobStore(settings)
+@@ -116,12 +132,12 @@
+ 
+ 
+ def execute(settings_data: dict, identifier: str, parent_pid: int) -> None:
+-    ctypes.CDLL(None).prctl(1, signal.SIGKILL)
++    _die_with_parent()
+     if os.getppid() != parent_pid:
+         raise SystemExit(1)
+     os.umask(0o077)
+     settings = Settings(**settings_data)
+-    resource.setrlimit(resource.RLIMIT_AS, (settings.memory_mb * 1024**2,) * 2)
++    _limit_memory(settings.memory_mb)
+     store = JobStore(settings)
+     try:
+         import cv2

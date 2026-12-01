@@ -1,0 +1,87 @@
+--- a/src/synthetic_dataset.py	2026-11-03 13:43:25
++++ b/src/synthetic_dataset.py	2026-11-03 15:45:37
+@@ -20,6 +20,7 @@
+ import numpy as np
+ from PIL import Image, ImageDraw, ImageFilter, ImageFont
+ 
++from src import error_injection
+ from src.content_classes import classify_content
+ from src.document_types import build_dataset_run_dir, infer_document_type_key
+ from src.document_filters import apply_realistic_filters_to_pdf
+@@ -934,7 +935,8 @@
+                       content_pens: dict[str, NeuralPen | None] | None = None,
+                       content_fonts: dict[str, str] | None = None,
+                       content_intensity: dict[str, float] | None = None,
+-                      content_handwriting: dict[str, bool] | None = None) -> SyntheticDocument:
++                      content_handwriting: dict[str, bool] | None = None,
++                      injected_error: str | None = None) -> SyntheticDocument:
+     field_map = apply_shared_rules(field_map)
+     reproduction = dict(generation_metadata or {})
+     if not reproduction:
+@@ -1035,6 +1037,11 @@
+     snapshot.update({key: value.isoformat() if isinstance(value, (date, time)) else value for key, value in custom_values.items()})
+     snapshot.update({binding.key: (value.isoformat() if isinstance(value, (date, time)) else value)
+                      for field_id, binding in ai_bindings.items() for value in (ai_values[field_id],)})
++    error_overrides: dict[str, str] = {}
++    error_report: dict | None = None
++    if injected_error:
++        error_overrides, error_report = error_injection.build(injected_error, snapshot, semantic_seed)
++        error_report["original_values"] = {}
+ 
+     def semantic_value(binding: Binding):
+         if binding.source == "custom":
+@@ -1310,6 +1317,15 @@
+             continue
+         if not binding:
+             value, semantic = typed_value(field, rng, generation_context)
++        if field_id in error_overrides:
++            error_report["original_values"][field_id] = value
++            value = error_overrides[field_id]
++            semantic = {**semantic, "injected_error": injected_error}
++            if value == "":
++                values[field_id] = ""
++                entries.append({"field_id": field_id, "label": field.get("label", ""), "value": "", "bbox": field["bbox"],
++                                "blank": True, **semantic, **meaning})
++                continue
+         value, metadata = insert_value(
+             field["bbox"], value,
+             pencil=field.get("data_type", "text") in TEXT_TYPES and not is_numeric_text(value),
+@@ -1354,6 +1370,9 @@
+         **({"semantic_provenance": record.provenance} if record.provenance else {}),
+         **({"ai_values": serialize_ai_values(ai_values)} if ai_values else {}),
+         "generation": reproduction,
++        **({"validation_truth": {"valid": error_report is None,
++                                 "errors": [error_report] if error_report else []}}
++           if error_injection.config(field_map) else {}),
+     }
+     json_path.write_text(json.dumps(ground_truth, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+     return SyntheticDocument(pdf_path=pdf_path, json_path=json_path, values=values)
+@@ -1420,6 +1439,8 @@
+         model: load_model(model)
+         for model in {pen.model for pen in (numeric_neural_pen, text_neural_pen, *content_pens.values()) if pen is not None}
+     }
++    error_cfg = error_injection.config(field_map)
++    error_plan = error_injection.assign(error_cfg, selected_ids, count, seed) if error_cfg else {}
+     generated = []
+     for index in range(1, count + 1):
+         document = generate_document(
+@@ -1437,6 +1458,7 @@
+             generation_metadata={"manifest": "dataset.json", "seed": seed, "index": index,
+                                  "mapping_sha256": mapping_hash, "template_sha256": reproduction["template_sha256"]},
+             record_factory=None if record_factory is None else partial(record_factory, index),
++            injected_error=error_plan.get(index),
+         )
+         generated.append(document)
+         if progress_callback is not None:
+@@ -1463,7 +1485,10 @@
+         "visual_filters": {"enabled": realistic_filters, "preset": filter_preset},
+         "style_preset_uid": style_preset_uid,
+         "semantic_version": SEMANTIC_VERSION,
+-        "documents": [{"pdf": item.pdf_path.name, "ground_truth": item.json_path.name} for item in generated],
++        "documents": [{"pdf": item.pdf_path.name, "ground_truth": item.json_path.name,
++                       **({"valid": index not in error_plan, "error": error_plan.get(index)} if error_cfg else {})}
++                      for index, item in enumerate(generated, start=1)],
++        **({"error_injection": {**error_cfg, "with_errors": len(error_plan), "total": len(generated)}} if error_cfg else {}),
+     }
+     (output_dir / "dataset.json").write_text(
+         json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"

@@ -1,0 +1,43 @@
+--- a/src/semantic/generators.py	2026-11-03 13:43:25
++++ b/src/semantic/generators.py	2026-11-06 14:35:39
+@@ -806,8 +806,10 @@
+     office = pick_profile(record, rng, "registration.office", weights, ("municipality", "uf"))
+     name = record.pick(rng, "registration.office.name", REGISTRY_OFFICE_NAMES)
+     term = f"{rng.randint(1, 250000):07d}"
+-    matricula = "".join((stable_digits(6, "cns", name, office["ibge"]), "01", "55", f"{day.year:04d}", "1",
+-                         f"{rng.randint(1, 400):05d}", f"{rng.randint(1, 300):03d}", term, digits(rng, 2)))
++    base = "".join((stable_digits(6, "cns", name, office["ibge"]), "01", "55", f"{day.year:04d}", "1",
++                    f"{rng.randint(1, 400):05d}", f"{rng.randint(1, 300):03d}", term))
++    digits(rng, 2)  # mantém a sequência aleatória igual à versão anterior
++    matricula = base + matricula_check_digits(base)  # dígito verificador real (Provimento CNJ 3/2009)
+     return {
+         "registration.date": day, "registration.number": str(int(term)), "registration.matricula": matricula,
+         "registration.dnv_number": record.draw("registration.dnv_number", rng,
+@@ -1326,10 +1328,25 @@
+     }
+ 
+ 
++def matricula_check_digits(base30: str) -> str:
++    """Dígito verificador (módulo 11) da matrícula única de 32 algarismos (Provimento CNJ 3/2009).
++
++    Pesos decrescentes: 31..2 para o 1º dígito e 32..2 (com o 1º dígito) para o 2º; resto 10 vira 1.
++    Conferido em 209 certidões eletrônicas reais emitidas pelo ON-RCPN (todas batem).
++    """
++    first = sum(int(c) * w for c, w in zip(base30, range(31, 1, -1))) % 11
++    first = 1 if first == 10 else first
++    second = sum(int(c) * w for c, w in zip(base30 + str(first), range(32, 1, -1))) % 11
++    second = 1 if second == 10 else second
++    return f"{first}{second}"
++
++
+ def build_matricula(rng: random.Random, year: int, livro: str) -> str:
+     term = f"{rng.randint(1, 250000):07d}"
+-    return "".join((digits(rng, 6), "01", "55", f"{year:04d}", livro, f"{rng.randint(1, 400):05d}",
+-                    f"{rng.randint(1, 300):03d}", term, digits(rng, 2)))
++    base = "".join((digits(rng, 6), "01", "55", f"{year:04d}", livro, f"{rng.randint(1, 400):05d}",
++                    f"{rng.randint(1, 300):03d}", term))
++    digits(rng, 2)  # mantém a sequência aleatória igual à versão anterior
++    return base + matricula_check_digits(base)
+ 
+ 
+ def burial(record, rng: random.Random) -> dict[str, Any]:

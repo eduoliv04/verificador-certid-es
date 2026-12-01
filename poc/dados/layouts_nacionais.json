@@ -1,0 +1,1064 @@
+{
+ "certidao_obito": [
+  {
+   "texto": "NOME",
+   "n": 0,
+   "campo": "nome",
+   "bbox": [
+    288.2,
+    190.9,
+    306.5,
+    199.0
+   ]
+  },
+  {
+   "texto": "CPF",
+   "n": 0,
+   "campo": "cpf",
+   "bbox": [
+    291.2,
+    211.1,
+    303.4,
+    219.3
+   ]
+  },
+  {
+   "texto": "Matrícula",
+   "n": 0,
+   "campo": "matricula",
+   "bbox": [
+    284.6,
+    238.1,
+    310.1,
+    246.2
+   ]
+  },
+  {
+   "texto": "Data do falecimento",
+   "n": 0,
+   "campo": "data_obito_extenso",
+   "bbox": [
+    90.6,
+    260.6,
+    145.7,
+    268.7
+   ]
+  },
+  {
+   "texto": "Dia",
+   "n": 0,
+   "campo": "dia_obito",
+   "bbox": [
+    357.9,
+    260.6,
+    367.1,
+    268.7
+   ]
+  },
+  {
+   "texto": "Mês",
+   "n": 0,
+   "campo": "mes_obito",
+   "bbox": [
+    384.7,
+    260.6,
+    396.2,
+    268.7
+   ]
+  },
+  {
+   "texto": "Ano",
+   "n": 0,
+   "campo": "ano_obito",
+   "bbox": [
+    415.0,
+    260.6,
+    425.8,
+    268.7
+   ]
+  },
+  {
+   "texto": "Horário do falecimento",
+   "n": 0,
+   "campo": "horario_obito",
+   "bbox": [
+    445.7,
+    260.6,
+    508.2,
+    268.7
+   ]
+  },
+  {
+   "texto": "Local de falecimento",
+   "n": 0,
+   "campo": "local_falecimento",
+   "bbox": [
+    90.6,
+    284.5,
+    147.5,
+    292.7
+   ]
+  },
+  {
+   "texto": "Município de falecimento",
+   "n": 0,
+   "campo": "municipio_falecimento",
+   "bbox": [
+    298.9,
+    284.5,
+    367.5,
+    292.7
+   ]
+  },
+  {
+   "texto": "UF",
+   "n": 0,
+   "campo": "uf_falecimento",
+   "bbox": [
+    488.8,
+    284.5,
+    496.9,
+    292.7
+   ]
+  },
+  {
+   "texto": "Sexo",
+   "n": 0,
+   "campo": "sexo",
+   "bbox": [
+    90.6,
+    307.8,
+    104.5,
+    315.9
+   ]
+  },
+  {
+   "texto": "Estado civil",
+   "n": 0,
+   "campo": "estado_civil",
+   "bbox": [
+    188.3,
+    307.8,
+    219.7,
+    315.9
+   ]
+  },
+  {
+   "texto": "Nome do último conjuge ou convivente",
+   "n": 0,
+   "campo": "nome_ultimo_conjuge",
+   "bbox": [
+    286.0,
+    307.8,
+    392.9,
+    315.9
+   ]
+  },
+  {
+   "texto": "Idade",
+   "n": 0,
+   "campo": "idade",
+   "bbox": [
+    90.6,
+    331.7,
+    106.0,
+    339.9
+   ]
+  },
+  {
+   "texto": "Dia",
+   "n": 1,
+   "campo": "dia_nascimento",
+   "bbox": [
+    177.8,
+    331.7,
+    187.0,
+    339.9
+   ]
+  },
+  {
+   "texto": "Mês",
+   "n": 1,
+   "campo": "mes_nascimento",
+   "bbox": [
+    202.7,
+    331.7,
+    214.2,
+    339.9
+   ]
+  },
+  {
+   "texto": "Ano",
+   "n": 1,
+   "campo": "ano_nascimento",
+   "bbox": [
+    232.5,
+    331.7,
+    243.4,
+    339.9
+   ]
+  },
+  {
+   "texto": "Município da naturalidade",
+   "n": 0,
+   "campo": "municipio_naturalidade",
+   "bbox": [
+    267.9,
+    331.7,
+    339.0,
+    339.9
+   ]
+  },
+  {
+   "texto": "UF",
+   "n": 1,
+   "campo": "uf_naturalidade",
+   "bbox": [
+    493.6,
+    331.7,
+    501.6,
+    339.9
+   ]
+  },
+  {
+   "texto": "Nome do(a)s Genitor(es)",
+   "n": 0,
+   "campo": "genitores",
+   "bbox": [
+    90.6,
+    355.0,
+    159.1,
+    363.1
+   ]
+  },
+  {
+   "texto": "Causa da morte",
+   "n": 0,
+   "campo": "causa_morte",
+   "bbox": [
+    90.6,
+    378.2,
+    134.5,
+    386.4
+   ]
+  },
+  {
+   "texto": "Nome do médico que atestou o óbito ou, se for o caso, das testemunhas",
+   "n": 0,
+   "campo": "medico_testemunhas",
+   "bbox": [
+    90.6,
+    402.2,
+    290.4,
+    410.3
+   ]
+  },
+  {
+   "texto": "Número do documento",
+   "n": 0,
+   "campo": "crm_uf",
+   "bbox": [
+    428.7,
+    402.2,
+    491.5,
+    410.3
+   ]
+  },
+  {
+   "texto": "Local de sepultamento / Cremação",
+   "n": 0,
+   "campo": "local_sepultamento",
+   "bbox": [
+    90.6,
+    425.4,
+    186.7,
+    433.6
+   ]
+  },
+  {
+   "texto": "Município",
+   "n": 0,
+   "campo": "municipio_sepultamento",
+   "bbox": [
+    302.6,
+    425.4,
+    329.0,
+    433.6
+   ]
+  },
+  {
+   "texto": "UF",
+   "n": 2,
+   "campo": "uf_sepultamento",
+   "bbox": [
+    492.5,
+    425.4,
+    500.6,
+    433.6
+   ]
+  },
+  {
+   "texto": "Data de registro",
+   "n": 0,
+   "campo": "data_registro_extenso",
+   "bbox": [
+    90.6,
+    448.7,
+    134.7,
+    456.8
+   ]
+  },
+  {
+   "texto": "Dia",
+   "n": 2,
+   "campo": "dia_registro",
+   "bbox": [
+    434.8,
+    448.7,
+    444.0,
+    456.8
+   ]
+  },
+  {
+   "texto": "Mês",
+   "n": 2,
+   "campo": "mes_registro",
+   "bbox": [
+    462.2,
+    448.7,
+    473.7,
+    456.8
+   ]
+  },
+  {
+   "texto": "Ano",
+   "n": 2,
+   "campo": "ano_registro",
+   "bbox": [
+    494.5,
+    448.7,
+    505.3,
+    456.8
+   ]
+  },
+  {
+   "texto": "Nome do declarante",
+   "n": 0,
+   "campo": "nome_declarante",
+   "bbox": [
+    90.6,
+    472.6,
+    146.3,
+    480.8
+   ]
+  },
+  {
+   "texto": "Existência de bens",
+   "n": 0,
+   "campo": "existencia_bens",
+   "bbox": [
+    229.1,
+    472.6,
+    281.1,
+    480.8
+   ]
+  },
+  {
+   "texto": "Existência de filhos",
+   "n": 0,
+   "campo": "existencia_filhos",
+   "bbox": [
+    307.7,
+    472.6,
+    360.9,
+    480.8
+   ]
+  },
+  {
+   "texto": "Anotações/Averbações",
+   "n": 0,
+   "campo": "averbacoes",
+   "bbox": [
+    90.6,
+    495.9,
+    154.0,
+    504.0
+   ]
+  },
+  {
+   "texto": "Anotações voluntárias de cadastro",
+   "n": 0,
+   "campo": "anotacoes_cadastro",
+   "bbox": [
+    90.6,
+    523.6,
+    185.8,
+    531.7
+   ]
+  }
+ ],
+ "certidao_nascimento": [
+  {
+   "texto": "Nome",
+   "n": 0,
+   "campo": "nome",
+   "bbox": [
+    289.2,
+    196.1,
+    305.5,
+    204.3
+   ]
+  },
+  {
+   "texto": "Número do CPF",
+   "n": 0,
+   "campo": "cpf",
+   "bbox": [
+    275.1,
+    216.3,
+    319.6,
+    224.5
+   ]
+  },
+  {
+   "texto": "Matrícula",
+   "n": 0,
+   "campo": "matricula",
+   "bbox": [
+    284.6,
+    239.6,
+    310.1,
+    247.7
+   ]
+  },
+  {
+   "texto": "Data de nascimento",
+   "n": 0,
+   "campo": "data_nascimento_extenso",
+   "bbox": [
+    90.6,
+    262.8,
+    145.6,
+    271.0
+   ]
+  },
+  {
+   "texto": "Dia",
+   "n": 0,
+   "campo": "dia_nascimento",
+   "bbox": [
+    408.3,
+    262.8,
+    417.5,
+    271.0
+   ]
+  },
+  {
+   "texto": "Mês",
+   "n": 0,
+   "campo": "mes_nascimento",
+   "bbox": [
+    448.3,
+    262.8,
+    459.9,
+    271.0
+   ]
+  },
+  {
+   "texto": "Ano",
+   "n": 0,
+   "campo": "ano_nascimento",
+   "bbox": [
+    490.7,
+    262.8,
+    501.6,
+    271.0
+   ]
+  },
+  {
+   "texto": "Horário de nascimento",
+   "n": 0,
+   "campo": "horario_nascimento",
+   "bbox": [
+    90.6,
+    287.5,
+    152.9,
+    295.7
+   ]
+  },
+  {
+   "texto": "Município da naturalidade",
+   "n": 0,
+   "campo": "municipio_naturalidade",
+   "bbox": [
+    188.3,
+    287.5,
+    259.4,
+    295.7
+   ]
+  },
+  {
+   "texto": "UF",
+   "n": 0,
+   "campo": "uf_naturalidade",
+   "bbox": [
+    492.4,
+    287.5,
+    500.5,
+    295.7
+   ]
+  },
+  {
+   "texto": "Local de nascimento",
+   "n": 0,
+   "campo": "local_nascimento",
+   "bbox": [
+    90.6,
+    311.5,
+    147.4,
+    319.7
+   ]
+  },
+  {
+   "texto": "Município de nascimento",
+   "n": 0,
+   "campo": "municipio_nascimento",
+   "bbox": [
+    235.2,
+    311.5,
+    303.7,
+    319.7
+   ]
+  },
+  {
+   "texto": "UF",
+   "n": 1,
+   "campo": "uf_nascimento",
+   "bbox": [
+    403.5,
+    311.5,
+    411.6,
+    319.7
+   ]
+  },
+  {
+   "texto": "Sexo",
+   "n": 0,
+   "campo": "sexo",
+   "bbox": [
+    441.7,
+    311.5,
+    455.7,
+    319.7
+   ]
+  },
+  {
+   "texto": "Nome do(a) genitor(a)",
+   "n": 0,
+   "campo": "genitor1_nome",
+   "bbox": [
+    90.6,
+    336.2,
+    151.6,
+    344.4
+   ]
+  },
+  {
+   "texto": "Município de nascimento",
+   "n": 1,
+   "campo": "genitor1_municipio",
+   "bbox": [
+    335.8,
+    336.2,
+    404.3,
+    344.4
+   ]
+  },
+  {
+   "texto": "UF",
+   "n": 2,
+   "campo": "genitor1_uf",
+   "bbox": [
+    492.4,
+    336.2,
+    500.5,
+    344.4
+   ]
+  },
+  {
+   "texto": "Avô(ó)(s) respectivo(s)",
+   "n": 0,
+   "campo": "avos",
+   "bbox": [
+    90.6,
+    360.2,
+    153.3,
+    368.4
+   ]
+  },
+  {
+   "texto": "Data de registro",
+   "n": 0,
+   "campo": "data_registro_extenso",
+   "bbox": [
+    90.6,
+    384.2,
+    134.7,
+    392.4
+   ]
+  },
+  {
+   "texto": "DNV",
+   "n": 0,
+   "campo": "numero_dnv",
+   "bbox": [
+    381.6,
+    384.2,
+    394.4,
+    392.4
+   ]
+  },
+  {
+   "texto": "Anotações/Averbações",
+   "n": 0,
+   "campo": "averbacoes",
+   "bbox": [
+    90.6,
+    408.9,
+    154.0,
+    417.1
+   ]
+  },
+  {
+   "texto": "Anotações voluntárias de cadastro",
+   "n": 0,
+   "campo": "anotacoes_cadastro",
+   "bbox": [
+    90.6,
+    432.9,
+    185.8,
+    441.1
+   ]
+  }
+ ],
+ "certidao_casamento": [
+  {
+   "texto": "NOME ATUAL DOS CÔNJUGES:",
+   "n": 0,
+   "campo": null,
+   "bbox": [
+    80.8,
+    186.4,
+    173.0,
+    194.5
+   ]
+  },
+  {
+   "texto": "NÚMERO DO CPF",
+   "n": 0,
+   "campo": null,
+   "bbox": [
+    449.0,
+    186.4,
+    501.2,
+    194.5
+   ]
+  },
+  {
+   "texto": "Matrícula",
+   "n": 0,
+   "campo": "matricula",
+   "bbox": [
+    284.6,
+    243.3,
+    310.1,
+    251.5
+   ]
+  },
+  {
+   "texto": "1º Cônjuge:",
+   "n": 0,
+   "campo": null,
+   "bbox": [
+    80.8,
+    259.8,
+    113.0,
+    268.0
+   ]
+  },
+  {
+   "texto": "Data de nascimento",
+   "n": 0,
+   "campo": null,
+   "bbox": [
+    423.5,
+    259.8,
+    478.6,
+    268.0
+   ]
+  },
+  {
+   "texto": "Nome no momento da habilitação",
+   "n": 0,
+   "campo": "conjuge1_nome_habilitacao",
+   "bbox": [
+    90.6,
+    268.1,
+    183.2,
+    276.2
+   ]
+  },
+  {
+   "texto": "Dia",
+   "n": 0,
+   "campo": "conjuge1_dia_nascimento",
+   "bbox": [
+    414.4,
+    268.1,
+    423.6,
+    276.2
+   ]
+  },
+  {
+   "texto": "Mês",
+   "n": 0,
+   "campo": "conjuge1_mes_nascimento",
+   "bbox": [
+    451.4,
+    268.1,
+    462.9,
+    276.2
+   ]
+  },
+  {
+   "texto": "Ano",
+   "n": 0,
+   "campo": "conjuge1_ano_nascimento",
+   "bbox": [
+    491.6,
+    268.1,
+    502.5,
+    276.2
+   ]
+  },
+  {
+   "texto": "Nacionalidade",
+   "n": 0,
+   "campo": "conjuge1_nacionalidade",
+   "bbox": [
+    90.6,
+    291.3,
+    129.8,
+    299.4
+   ]
+  },
+  {
+   "texto": "Estado Civil",
+   "n": 0,
+   "campo": "conjuge1_estado_civil",
+   "bbox": [
+    204.2,
+    291.3,
+    236.9,
+    299.4
+   ]
+  },
+  {
+   "texto": "Município de nascimento",
+   "n": 0,
+   "campo": "conjuge1_municipio",
+   "bbox": [
+    317.8,
+    291.3,
+    386.3,
+    299.4
+   ]
+  },
+  {
+   "texto": "UF",
+   "n": 0,
+   "campo": "conjuge1_uf",
+   "bbox": [
+    493.0,
+    291.3,
+    501.1,
+    299.4
+   ]
+  },
+  {
+   "texto": "Genitor(es)",
+   "n": 0,
+   "campo": "conjuge1_genitores",
+   "bbox": [
+    90.6,
+    315.3,
+    121.6,
+    323.4
+   ]
+  },
+  {
+   "texto": "Nome que passou a utilizar",
+   "n": 0,
+   "campo": "conjuge1_nome_atual_registro",
+   "bbox": [
+    90.6,
+    338.5,
+    165.7,
+    346.7
+   ]
+  },
+  {
+   "texto": "2º Cônjuge:",
+   "n": 0,
+   "campo": null,
+   "bbox": [
+    80.8,
+    364.0,
+    113.0,
+    372.1
+   ]
+  },
+  {
+   "texto": "Data de nascimento",
+   "n": 1,
+   "campo": null,
+   "bbox": [
+    423.5,
+    364.0,
+    478.6,
+    372.1
+   ]
+  },
+  {
+   "texto": "Nome no momento da habilitação",
+   "n": 1,
+   "campo": "conjuge2_nome_habilitacao",
+   "bbox": [
+    90.6,
+    372.2,
+    183.2,
+    380.4
+   ]
+  },
+  {
+   "texto": "Dia",
+   "n": 1,
+   "campo": "conjuge2_dia_nascimento",
+   "bbox": [
+    414.4,
+    372.2,
+    423.6,
+    380.4
+   ]
+  },
+  {
+   "texto": "Mês",
+   "n": 1,
+   "campo": "conjuge2_mes_nascimento",
+   "bbox": [
+    451.4,
+    372.2,
+    462.9,
+    380.4
+   ]
+  },
+  {
+   "texto": "Ano",
+   "n": 1,
+   "campo": "conjuge2_ano_nascimento",
+   "bbox": [
+    491.6,
+    372.2,
+    502.5,
+    380.4
+   ]
+  },
+  {
+   "texto": "Nacionalidade",
+   "n": 1,
+   "campo": "conjuge2_nacionalidade",
+   "bbox": [
+    90.6,
+    395.4,
+    129.8,
+    403.6
+   ]
+  },
+  {
+   "texto": "Estado Civil",
+   "n": 1,
+   "campo": "conjuge2_estado_civil",
+   "bbox": [
+    204.2,
+    395.4,
+    236.9,
+    403.6
+   ]
+  },
+  {
+   "texto": "Município de nascimento",
+   "n": 1,
+   "campo": "conjuge2_municipio",
+   "bbox": [
+    317.8,
+    395.4,
+    386.3,
+    403.6
+   ]
+  },
+  {
+   "texto": "UF",
+   "n": 1,
+   "campo": "conjuge2_uf",
+   "bbox": [
+    493.0,
+    395.4,
+    501.1,
+    403.6
+   ]
+  },
+  {
+   "texto": "Genitor(es)",
+   "n": 1,
+   "campo": "conjuge2_genitores",
+   "bbox": [
+    90.6,
+    418.7,
+    121.6,
+    426.8
+   ]
+  },
+  {
+   "texto": "Nome que passou a utilizar",
+   "n": 1,
+   "campo": "conjuge2_nome_atual_registro",
+   "bbox": [
+    90.6,
+    442.7,
+    165.7,
+    450.8
+   ]
+  },
+  {
+   "texto": "Data da celebração do casamento ou, se for o caso de conversão da união estável, data do registro",
+   "n": 0,
+   "campo": "data_celebracao_extenso",
+   "bbox": [
+    90.6,
+    465.9,
+    365.6,
+    474.0
+   ]
+  },
+  {
+   "texto": "Dia",
+   "n": 2,
+   "campo": "dia_celebracao",
+   "bbox": [
+    414.4,
+    465.9,
+    423.6,
+    474.0
+   ]
+  },
+  {
+   "texto": "Mês",
+   "n": 2,
+   "campo": "mes_celebracao",
+   "bbox": [
+    451.4,
+    465.9,
+    462.9,
+    474.0
+   ]
+  },
+  {
+   "texto": "Ano",
+   "n": 2,
+   "campo": "ano_celebracao",
+   "bbox": [
+    491.6,
+    465.9,
+    502.5,
+    474.0
+   ]
+  },
+  {
+   "texto": "Regime de bens",
+   "n": 0,
+   "campo": "regime_bens",
+   "bbox": [
+    90.6,
+    489.1,
+    135.5,
+    497.3
+   ]
+  },
+  {
+   "texto": "Data de registro do casamento",
+   "n": 0,
+   "campo": "data_registro_extenso",
+   "bbox": [
+    90.6,
+    513.1,
+    175.4,
+    521.3
+   ]
+  },
+  {
+   "texto": "Dia",
+   "n": 3,
+   "campo": "dia_registro",
+   "bbox": [
+    414.4,
+    513.1,
+    423.6,
+    521.3
+   ]
+  },
+  {
+   "texto": "Mês",
+   "n": 3,
+   "campo": "mes_registro",
+   "bbox": [
+    451.4,
+    513.1,
+    462.9,
+    521.3
+   ]
+  },
+  {
+   "texto": "Ano",
+   "n": 3,
+   "campo": "ano_registro",
+   "bbox": [
+    491.6,
+    513.1,
+    502.5,
+    521.3
+   ]
+  },
+  {
+   "texto": "Anotações/Averbações",
+   "n": 0,
+   "campo": "averbacoes",
+   "bbox": [
+    90.6,
+    536.3,
+    154.0,
+    544.5
+   ]
+  },
+  {
+   "texto": "Anotações voluntárias de cadastro",
+   "n": 0,
+   "campo": "anotacoes_cadastro",
+   "bbox": [
+    90.6,
+    560.3,
+    185.8,
+    568.5
+   ]
+  }
+ ]
+}

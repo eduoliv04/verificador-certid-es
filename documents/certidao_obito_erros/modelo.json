@@ -1,0 +1,6 @@
+{
+  "active_mapping": "certidao_obito_erros_v1",
+  "label": "Certidão de Óbito (com erros)",
+  "description": "Cópia da Certidão de Óbito padrão; 20% dos documentos gerados recebem um erro proposital, registrado no gabarito.",
+  "source": "copiado de certidao_obito (mapeamento v3) para a POC de validação"
+}
